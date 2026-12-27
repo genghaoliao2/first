@@ -178,11 +178,17 @@
     .ov-grid,.cols,.phases,.kpi-grid{grid-template-columns:1fr;}
     .hero{padding:26px 22px;}
   }
+  @page{size:A4;margin:11mm;}
   @media print{
-    body{background:#fff;}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    body{background:#fff;font-size:14px;}
+    .wrap{max-width:100%;padding:0;}
+    .hero{border-radius:12px;padding:26px 26px 22px;box-shadow:none;}
     .hero,.detail,table,.phase,.kpi,.ov-card{box-shadow:none;}
     nav.toc,.hero .btn{display:none;}
-    section{page-break-inside:avoid;}
+    .ov-card,.phase,.kpi,.subsol,.effect,tr{page-break-inside:avoid;}
+    .sec-head{break-after:avoid;}
+    section{margin-bottom:26px;}
   }
 </style>
 </head>
