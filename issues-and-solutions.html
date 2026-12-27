@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>现状问题与解决方法</title>
+<style>
+  :root{
+    --primary:#1d4ed8;
+    --primary-dark:#1e3a8a;
+    --primary-soft:#eff6ff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f3f5f9;
+    --card:#ffffff;
+    --p1:#2563eb;
+    --p2:#0d9488;
+    --p3:#d97706;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.75;
+    font-size:15px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 64px;}
+
+  /* ---------- 头部 ---------- */
+  .hero{
+    background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#2563eb 100%);
+    color:#fff;border-radius:16px;padding:34px 36px 28px;
+    box-shadow:0 8px 24px rgba(29,78,216,.18);
+  }
+  .hero .tag{
+    display:inline-block;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.35);
+    padding:2px 14px;border-radius:999px;font-size:12px;letter-spacing:2px;margin-bottom:14px;
+  }
+  .hero h1{margin:0 0 10px;font-size:26px;letter-spacing:1px;}
+  .hero .sub{margin:0;opacity:.9;font-size:14px;max-width:720px;}
+  .hero .meta{margin-top:16px;font-size:13px;opacity:.72;}
+  .hero .btn{
+    display:inline-block;margin-top:18px;padding:6px 16px;border-radius:8px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);
+    color:#fff;font-size:13px;cursor:pointer;text-decoration:none;
+  }
+  .hero .btn:hover{background:rgba(255,255,255,.28);}
+
+  /* ---------- 目录 ---------- */
+  nav.toc{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 22px;margin:20px 0 28px;font-size:14px;
+  }
+  nav.toc b{color:var(--muted);font-weight:600;margin-right:10px;}
+  nav.toc a{color:var(--primary);text-decoration:none;margin-right:18px;}
+  nav.toc a:hover{text-decoration:underline;}
+
+  /* ---------- 通用小节 ---------- */
+  section{margin-bottom:36px;}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .num{
+    width:34px;height:34px;border-radius:10px;color:#fff;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;
+  }
+  .sec-head h2{margin:0;font-size:20px;letter-spacing:.5px;}
+
+  /* ---------- 概览卡片 ---------- */
+  .ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .ov-card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;border-top:4px solid var(--primary);
+    box-shadow:0 2px 8px rgba(15,23,42,.05);
+  }
+  .ov-card h3{margin:0 0 8px;font-size:16px;}
+  .ov-card p{margin:0 0 10px;font-size:13.5px;color:var(--muted);}
+  .ov-card a{font-size:13px;color:var(--primary);text-decoration:none;}
+  .ov-card a:hover{text-decoration:underline;}
+  .c1{border-top-color:var(--p1);}
+  .c2{border-top-color:var(--p2);}
+  .c3{border-top-color:var(--p3);}
+  .c1 .num{background:var(--p1);}
+  .c2 .num{background:var(--p2);}
+  .c3 .num{background:var(--p3);}
+
+  /* ---------- 问题详情卡 ---------- */
+  .detail{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;box-shadow:0 2px 10px rgba(15,23,42,.05);
+  }
+  .detail h3{font-size:15px;margin:22px 0 10px;color:var(--muted);letter-spacing:1px;}
+  .detail h3:first-child{margin-top:0;}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  ul.dot{margin:0;padding-left:0;list-style:none;}
+  ul.dot li{
+    position:relative;padding-left:18px;margin-bottom:7px;font-size:14px;
+  }
+  ul.dot li::before{
+    content:"";position:absolute;left:2px;top:10px;width:7px;height:7px;
+    border-radius:50%;background:var(--primary);opacity:.55;
+  }
+  .detail.theme2 ul.dot li::before{background:var(--p2);}
+  .detail.theme3 ul.dot li::before{background:var(--p3);}
+  ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:s;}
+  ol.steps li{
+    counter-increment:s;position:relative;padding-left:40px;margin-bottom:12px;font-size:14px;
+  }
+  ol.steps li::before{
+    content:counter(s);position:absolute;left:0;top:2px;
+    width:26px;height:26px;border-radius:8px;background:var(--primary-soft);
+    color:var(--primary);font-weight:700;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .theme2 ol.steps li::before{background:#ecfdf5;color:#0f766e;}
+  .theme3 ol.steps li::before{background:#fffbeb;color:#b45309;}
+  ol.steps b{color:#111827;}
+  .effect{
+    background:var(--primary-soft);border-left:4px solid var(--primary);
+    border-radius:0 10px 10px 0;padding:12px 16px;font-size:14px;
+  }
+  .theme2 .effect{background:#ecfdf5;border-left-color:var(--p2);}
+  .theme3 .effect{background:#fffbeb;border-left-color:var(--p3);}
+  .subsol{
+    border:1px dashed var(--line);border-radius:10px;padding:14px 18px;margin-bottom:14px;background:#fafbfc;
+  }
+  .subsol h4{margin:0 0 8px;font-size:14.5px;color:var(--ink);}
+  .subsol h4 .mini{
+    display:inline-block;font-size:11px;color:#fff;border-radius:6px;
+    padding:1px 8px;margin-right:8px;vertical-align:2px;letter-spacing:1px;
+  }
+  .m-blue{background:var(--p1);}
+  .m-teal{background:var(--p2);}
+  .m-amber{background:var(--p3);}
+
+  /* ---------- 表格 ---------- */
+  table{width:100%;border-collapse:collapse;background:var(--card);
+    border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.05);font-size:13.5px;}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--primary-dark);color:#fff;font-weight:600;letter-spacing:.5px;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .badge{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;white-space:nowrap;}
+  .b-high{background:#fee2e2;color:#b91c1c;}
+  .b-mid{background:#fef3c7;color:#b45309;}
+
+  /* ---------- 推进计划 ---------- */
+  .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .phase{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;position:relative;box-shadow:0 2px 8px rgba(15,23,42,.05);
+  }
+  .phase .ph-tag{
+    display:inline-block;font-size:12px;color:#fff;background:var(--primary);
+    border-radius:999px;padding:2px 12px;margin-bottom:10px;letter-spacing:1px;
+  }
+  .phase h4{margin:0 0 8px;font-size:15px;}
+  .phase ul{margin:0;padding-left:18px;font-size:13.5px;color:#374151;}
+  .phase ul li{margin-bottom:5px;}
+  .ph2 .ph-tag{background:var(--p2);}
+  .ph3 .ph-tag{background:var(--p3);}
+
+  /* ---------- KPI ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;box-shadow:0 2px 8px rgba(15,23,42,.05);
+  }
+  .kpi b{display:block;font-size:14.5px;margin-bottom:5px;}
+  .kpi span{font-size:13px;color:var(--muted);}
+
+  footer{margin-top:40px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;}
+
+  @media (max-width:720px){
+    .ov-grid,.cols,.phases,.kpi-grid{grid-template-columns:1fr;}
+    .hero{padding:26px 22px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .hero,.detail,table,.phase,.kpi,.ov-card{box-shadow:none;}
+    nav.toc,.hero .btn{display:none;}
+    section{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 头部 ================= -->
+  <div class="hero">
+    <span class="tag">内部改善资料</span>
+    <h1>现状问题与解决方法</h1>
+    <p class="sub">围绕「教育资料展开不够」「Checklist 之外的 Know-how 不足」「数据准备生产性与测试可行性」三个课题，整理现状、影响与改进方案。</p>
+    <div class="meta">整理日期：2026-12-27 ｜ 适用范围：团队内部 ｜ 状态：讨论稿</div>
+    <a class="btn" onclick="window.print()">打印 / 导出 PDF</a>
+  </div>
+
+  <!-- ================= 目录 ================= -->
+  <nav class="toc">
+    <b>目录</b>
+    <a href="#overview">问题概览</a>
+    <a href="#p1">课题一：教育资料展开不够</a>
+    <a href="#p2">课题二：Know-how 准备不足</a>
+    <a href="#p3">课题三：数据准备生产性与测试可行性</a>
+    <a href="#table">对策一览表</a>
+    <a href="#plan">推进计划</a>
+    <a href="#kpi">衡量指标</a>
+  </nav>
+
+  <!-- ================= 概览 ================= -->
+  <section id="overview">
+    <div class="sec-head"><h2>问题概览</h2></div>
+    <div class="ov-grid">
+      <div class="ov-card c1">
+        <h3><span class="num">1</span> 教育资料展开不够</h3>
+        <p>资料总量不足、已有资料没有传达到需要的人、更新不及时，新人培养过度依赖老员工口头传授。</p>
+        <a href="#p1">查看详情 →</a>
+      </div>
+      <div class="ov-card c2">
+        <h3><span class="num">2</span> Checklist 之外的 Know-how 不足</h3>
+        <p>Checklist 只能确认「规定动作做没做」，判断基准、异常处理等隐性经验没有文档化，人走经验走。</p>
+        <a href="#p2">查看详情 →</a>
+      </div>
+      <div class="ov-card c3">
+        <h3><span class="num">3</span> 数据准备生产性与测试可行性</h3>
+        <p>数据准备以手工为主、耗时长；部分条件「测试不可」，还有些条件「不知道怎么测」。</p>
+        <a href="#p3">查看详情 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 课题一 ================= -->
+  <section id="p1">
+    <div class="sec-head"><span class="num" style="background:var(--p1)">1</span><h2>课题一：教育资料展开不够</h2></div>
+    <div class="detail theme1">
+      <h3>现状与表现</h3>
+      <ul class="dot">
+        <li>教育资料总量不足：相当一部分作业环节没有对应的教材或操作说明。</li>
+        <li>展开不到位：已有资料没有有效传达到需要的人（新人、相关岗位），资料在哪里、哪个版本最新都不清楚。</li>
+        <li>更新不及时：作业方式变更后资料未同步更新，出现「照旧资料做出错」。</li>
+        <li>缺少固定展开机制：没有稳定的宣贯 / 培训节奏，主要靠老员工口传。</li>
+      </ul>
+
+      <div class="cols">
+        <div>
+          <h3>带来的影响</h3>
+          <ul class="dot">
+            <li>新人上手慢、培养周期长，过度依赖个别熟练者。</li>
+            <li>对标准的理解因人而异，作业质量波动、返工增多。</li>
+            <li>同样的问题反复被提问，熟练者不断被打断，整体效率下降。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>原因分析</h3>
+          <ul class="dot">
+            <li>没有明确「哪个作业必须配什么资料」的责任人和更新要求。</li>
+            <li>资料散落在个人电脑、聊天记录中，缺少统一管理的资料库。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>解决方法</h3>
+      <ol class="steps">
+        <li><b>盘点缺口：</b>整理「作业环节 ↔ 教育资料」对照表，标出缺失、过期的资料，形成补齐计划。</li>
+        <li><b>分层建设：</b>新人基础教材（入门必读）、岗位操作手册（按角色）、专项进阶资料（疑难与异常处理），明确各自详略程度。</li>
+        <li><b>统一资料库：</b>资料集中存放，统一命名与版本规则，每份资料标注责任人和最近更新日期。</li>
+        <li><b>固定展开机制：</b>新人入职必读＋考核；月度例会固定宣贯环节；作业变更时同步更新资料并通知到人。</li>
+        <li><b>确认展开效果：</b>培训签到、简单测验或实操抽查，确认不只是「发了资料」，而是「被掌握了」。</li>
+      </ol>
+
+      <div class="effect"><b>预期效果：</b>新人可按资料自助上手，减少对个人的依赖；作业标准统一，差错与重复提问明显减少。</div>
+    </div>
+  </section>
+
+  <!-- ================= 课题二 ================= -->
+  <section id="p2">
+    <div class="sec-head"><span class="num" style="background:var(--p2)">2</span><h2>课题二：Checklist 之外的 Know-how 准备不足</h2></div>
+    <div class="detail theme2">
+      <h3>现状与表现</h3>
+      <ul class="dot">
+        <li>作业确认主要依靠 Checklist，只能确认「规定动作做没做」，回答不了「为什么这样做」「异常怎么判断」「有哪些坑」。</li>
+        <li>大量经验（判断基准、历史故障、处理技巧）留在个人脑子里，没有形成文档。</li>
+        <li>出问题靠人问人，同样的问题换个人再发生一遍。</li>
+      </ul>
+
+      <div class="cols">
+        <div>
+          <h3>带来的影响</h3>
+          <ul class="dot">
+            <li>人员变动＝经验流失，团队能力水平不稳定。</li>
+            <li>Checklist 全部勾完仍然出错，检查流于形式。</li>
+            <li>问题复盘后没有沉淀，同类问题重复发生。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>原因分析</h3>
+          <ul class="dot">
+            <li>缺少 Know-how 的沉淀流程和模板，「不知道写成什么样」。</li>
+            <li>没有责任人机制，整理 Know-how 不被认定为工作量，缺乏动力。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>解决方法</h3>
+      <ol class="steps">
+        <li><b>建立 Know-how 库：</b>按主题分类——FAQ（常见问答）、故障案例集（现象／原因／处理／预防）、判断基准（边界怎么定）、作业技巧（更快更稳的做法）。</li>
+        <li><b>与 Checklist 联动：</b>Checklist 中容易误判的条目加链接，指向对应的 Know-how 详细说明，勾选时可直接点开参考。</li>
+        <li><b>沉淀流程固定化：</b>问题发生 → 复盘记录（模板）→ 责任人整理成 Know-how → 评审后发布 → 定期回顾更新。</li>
+        <li><b>责任到人：</b>每个主题领域指定 Know-how 负责人；贡献与维护 Know-how 纳入工作评价。</li>
+        <li><b>优先覆盖高频问题：</b>从「最近半年重复发生的问题 Top 20」开始整理，快速见效。</li>
+      </ol>
+
+      <div class="effect"><b>预期效果：</b>经验从「个人记忆」变成「团队资产」；新人也能按 Know-how 处理大部分异常；同类问题复发率下降。</div>
+    </div>
+  </section>
+
+  <!-- ================= 课题三 ================= -->
+  <section id="p3">
+    <div class="sec-head"><span class="num" style="background:var(--p3)">3</span><h2>课题三：数据准备生产性与测试可行性</h2></div>
+    <div class="detail theme3">
+      <h3>现状与表现</h3>
+      <ul class="dot">
+        <li>数据准备以手工为主：每次都从零准备，耗时长、重复劳动多，经常成为测试的等待点。</li>
+        <li>存在「测试不可」的条件：受环境、权限、数据量、成本等限制，某些条件在测试中无法实际构造。</li>
+        <li>存在「不知道怎么测」的条件：不是不能测，而是没想出验证方法，也没有固定的请教渠道。</li>
+        <li>「测不了」的条件容易被默认放过，验证不充分的风险到最后才暴露。</li>
+      </ul>
+
+      <h3>解决方法（三个方向）</h3>
+
+      <div class="subsol">
+        <h4><span class="mini m-amber">方向 A</span>提高数据准备的生产性</h4>
+        <ol class="steps">
+          <li><b>工具化／脚本化：</b>把常用的数据生成做成脚本或参数化模板，输入参数即可产出数据。</li>
+          <li><b>通用数据集复用：</b>建立「数据工厂」——公共基础数据集＋按场景的增量数据，避免每次从零开始。</li>
+          <li><b>作业标准化：</b>整理标准步骤书，记录每步耗时，作为改善前后的对比基线。</li>
+        </ol>
+      </div>
+
+      <div class="subsol">
+        <h4><span class="mini m-amber">方向 B</span>「测试不可」条件的应对</h4>
+        <ol class="steps">
+          <li><b>先盘点：</b>列出所有「测试不可」条件，逐项写明原因（环境／权限／数据量／成本／时间）。</li>
+          <li><b>替代验证：</b>无法实测的条件采用替代手段——模拟环境或 Stub/Mock、代码审查与静态检查、缩小数据规模验证、上线后监控＋回退预案。</li>
+          <li><b>风险分级决策：</b>高风险条件必须找到可行验证手段，或由相关方明确承认风险后再放行；不允许「无验证且无人知晓」的状态。</li>
+        </ol>
+      </div>
+
+      <div class="subsol">
+        <h4><span class="mini m-amber">方向 C</span>「不知道怎么测」条件的攻关</h4>
+        <ol class="steps">
+          <li><b>清单化、课题化：</b>把每个「不知道怎么测」的条件登记成攻关课题，写明背景与期望验证内容。</li>
+          <li><b>固定咨询渠道：</b>与开发／资深成员定期对齐测试设计；必要时请开发提供测试接口、日志或专用工具。</li>
+          <li><b>沉淀测试方法集：</b>每攻下一个课题就整理成标准测试步骤；逐步把「不知道怎么测」变成「照着做就能测」。</li>
+        </ol>
+      </div>
+
+      <div class="effect"><b>预期效果：</b>数据准备耗时下降、自动化率上升；「测试不可」条件全部有替代验证或风险承认；「不知道怎么测」清单持续清零。</div>
+    </div>
+  </section>
+
+  <!-- ================= 一览表 ================= -->
+  <section id="table">
+    <div class="sec-head"><h2>对策一览表</h2></div>
+    <table>
+      <tr><th>课题</th><th>主要影响</th><th>关键对策</th><th>衡量指标</th><th>优先级</th></tr>
+      <tr>
+        <td>教育资料展开不够</td>
+        <td>新人上手慢、作业标准不一致</td>
+        <td>盘点缺口 → 分层教材 → 统一资料库 → 固定宣贯与考核</td>
+        <td>资料覆盖率 / 培训完成率</td>
+        <td><span class="badge b-high">高</span></td>
+      </tr>
+      <tr>
+        <td>Know-how 沉淀不足</td>
+        <td>经验流失、同类问题复发</td>
+        <td>Know-how 库＋与 Checklist 联动＋责任人机制＋高频问题优先</td>
+        <td>条目数 / 问题复发率</td>
+        <td><span class="badge b-high">高</span></td>
+      </tr>
+      <tr>
+        <td>数据准备生产性低</td>
+        <td>数据准备成为进度瓶颈</td>
+        <td>工具化脚本化＋通用数据集复用＋作业标准化</td>
+        <td>平均耗时 / 自动化率</td>
+        <td><span class="badge b-mid">中</span></td>
+      </tr>
+      <tr>
+        <td>测试不可 / 不知道怎么测</td>
+        <td>验证不充分的风险后置暴露</td>
+        <td>不可测清单＋替代验证＋风险分级＋测试方法集攻关</td>
+        <td>条件可测率</td>
+        <td><span class="badge b-mid">中</span></td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ================= 推进计划 ================= -->
+  <section id="plan">
+    <div class="sec-head"><h2>推进计划</h2></div>
+    <div class="phases">
+      <div class="phase ph1">
+        <span class="ph-tag">第一阶段 · 约 1 个月</span>
+        <h4>现状盘点</h4>
+        <ul>
+          <li>整理资料缺口清单</li>
+          <li>整理「测试不可」「不知道怎么测」条件清单</li>
+          <li>确定高频问题 Top 20</li>
+          <li>指定各项责任人</li>
+        </ul>
+      </div>
+      <div class="phase ph2">
+        <span class="ph-tag">第二阶段 · 1～2 个月</span>
+        <h4>框架搭建</h4>
+        <ul>
+          <li>统一资料库、Know-how 库上线</li>
+          <li>发布模板与沉淀流程</li>
+          <li>完成首批高频内容（教材＋Know-how）</li>
+          <li>启动数据准备脚本化的第一批工具</li>
+        </ul>
+      </div>
+      <div class="phase ph3">
+        <span class="ph-tag">第三阶段 · 持续</span>
+        <h4>运行改善</h4>
+        <ul>
+          <li>固定宣贯与复盘节奏</li>
+          <li>推进不可测条件的替代验证与攻关</li>
+          <li>按月跟踪指标并调整优先级</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KPI ================= -->
+  <section id="kpi">
+    <div class="sec-head"><h2>衡量指标（KPI）</h2></div>
+    <div class="kpi-grid">
+      <div class="kpi"><b>教育资料覆盖率</b><span>有对应资料的作业环节比例（目标：核心作业 100%）</span></div>
+      <div class="kpi"><b>培训完成率</b><span>应培训人员完成必读资料＋考核的比例</span></div>
+      <div class="kpi"><b>Know-how 条目数</b><span>已发布并评审通过的条目数量（按月累计）</span></div>
+      <div class="kpi"><b>问题复发率</b><span>同类问题重复发生的次数（月度）</span></div>
+      <div class="kpi"><b>数据准备耗时 / 自动化率</b><span>单次数据准备工时；脚本自动生成数据所占比例</span></div>
+      <div class="kpi"><b>条件可测率</b><span>（可实测＋有替代验证）的条件数 ÷ 总条件数</span></div>
+    </div>
+  </section>
+
+  <footer>
+    备注：文中责任人、期限、目标值为占位内容，请结合团队实际填写；各对策可根据评审意见增删。如需调整侧重点或补充具体案例，可直接修改本文件。
+  </footer>
+
+</div>
+</body>
+</html>
